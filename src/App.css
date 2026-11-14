@@ -1,0 +1,226 @@
+/* ===== Sky Net: styles ===== */
+
+.app {
+  --a: #1f3a6e;
+  --b: #6a8fd8;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  padding: 2rem 1.25rem 3rem;
+  background: linear-gradient(165deg, var(--a), var(--b));
+}
+
+/* The background changes with the weather */
+.app[data-sky="clear-day"]   { --a: #2468c9; --b: #f4b25a; }
+.app[data-sky="clear-night"] { --a: #0a1430; --b: #2b2f73; }
+.app[data-sky="clouds"]      { --a: #485a72; --b: #a3b1c2; }
+.app[data-sky="rain"]        { --a: #17263a; --b: #43607b; }
+.app[data-sky="storm"]       { --a: #16132b; --b: #4b3f6e; }
+.app[data-sky="snow"]        { --a: #5b7da0; --b: #dde9f3; }
+.app[data-sky="mist"]        { --a: #34424f; --b: #8794a2; }
+
+/* Night darkening layer */
+.app[data-night="true"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 10, 30, 0.4);
+  z-index: -1;
+}
+
+/* Soft glowing "sun / moon" in the corner */
+.app::after {
+  content: "";
+  position: fixed;
+  top: -14rem;
+  right: -12rem;
+  width: 38rem;
+  height: 38rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 65%);
+  z-index: -1;
+  pointer-events: none;
+  animation: drift 14s ease-in-out infinite alternate;
+}
+@keyframes drift { to { transform: translate(-3rem, 2rem); } }
+
+.wrap { max-width: 34rem; margin: 0 auto; }
+
+/* Header */
+.brand {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 2.4rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+.dot {
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #ffd27a 60%, #ff9f43);
+  box-shadow: 0 0 18px rgba(255, 200, 100, 0.8);
+}
+.tag { margin: 0.3rem 0 1.5rem; opacity: 0.9; }
+
+/* Search bar */
+.search {
+  display: flex;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  transition: box-shadow 0.2s;
+}
+.search:focus-within { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.7); }
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 1rem;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.05rem;
+}
+.search input::placeholder { color: rgba(255, 255, 255, 0.75); }
+.search button {
+  padding: 0.7rem 1.4rem;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  color: #12306b;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.search button:hover { transform: translateY(-1px); }
+.search button:disabled, .chip:disabled { opacity: 0.6; cursor: wait; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Quick city buttons */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 1.5rem; }
+.chip {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); }
+
+/* Cards */
+.card {
+  padding: 1.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+  background: rgba(8, 16, 36, 0.45);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  animation: rise 0.5s ease both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+.hint { margin: 0; opacity: 0.9; }
+
+.place h2 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+.desc { margin: 0.2rem 0 0; text-transform: capitalize; opacity: 0.85; }
+
+.now { display: flex; align-items: center; justify-content: space-between; margin: 0.75rem 0 1.25rem; }
+.temp {
+  margin: 0;
+  font-size: clamp(4.5rem, 20vw, 7rem);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.range { margin: 0.4rem 0 0; opacity: 0.85; }
+.icon { filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.3)); animation: float 5s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-8px); } }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+.stat dt { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+.stat dd { margin: 0.2rem 0 0; font-size: 1.2rem; font-weight: 600; }
+@media (max-width: 30rem) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+/* Error and loading */
+.error { border-color: rgba(255, 150, 150, 0.7); }
+.error h2 { margin: 0 0 0.25rem; font-size: 1.2rem; }
+.error p { margin: 0; }
+.error p::first-letter { text-transform: uppercase; }
+
+.skeleton {
+  height: 21rem;
+  background: linear-gradient(100deg, rgba(255,255,255,0.08) 30%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0.08) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Hidden but readable by screen readers */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .app::after, .icon, .card, .skeleton { animation: none; }
+}
+
+/* ===== Forecast: next days ===== */
+.next-title { margin: 1.5rem 0 0.75rem; font-size: 1rem; font-weight: 600; }
+.days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.days li { display: flex; flex-direction: column; align-items: center; }
+
+/* Temperature units toggle */
+.units {
+  display: flex;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.units button {
+  padding: 0.3rem 0.8rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.units button.on { background: #fff; color: #12306b; font-weight: 600; }
+
+/* Try again button */
+.retry {
+  margin-top: 0.75rem;
+  padding: 0.5rem 1.1rem;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  color: #12306b;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
