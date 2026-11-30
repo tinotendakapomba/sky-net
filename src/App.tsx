@@ -1,31 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useDebounce } from "./hooks/useDebounce";
 import { useWeather } from "./hooks/useWeather";
+import { localTime, skyOf, toDisplayTemp, windText } from "./lib/weatherHelpers";
+import type { Units } from "./types";
 import "./App.css";
 
 const QUICK_CITIES = ["London", "Tokyo", "New York", "Sydney"];
 
-// Decide the background "sky" from the weather data
-function skyOf(w) {
-  const { main, icon } = w.weather[0];
-  if (main === "Clear") return icon.endsWith("n") ? "clear-night" : "clear-day";
-  if (main === "Clouds") return "clouds";
-  if (main === "Rain" || main === "Drizzle") return "rain";
-  if (main === "Thunderstorm") return "storm";
-  if (main === "Snow") return "snow";
-  return "mist";
-}
-
-// Sunrise/sunset in the searched city's own local time
-function localTime(unix, offset) {
-  return new Date((unix + offset) * 1000).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-  });
-}
-
-function Stat({ label, value }) {
+function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="stat">
       <dt>{label}</dt>
@@ -38,7 +20,7 @@ export default function App() {
   const saved = localStorage.getItem("lastCity") || "";
   const [city, setCity] = useState(saved); // what is typed in the box
   const [activeCity, setActiveCity] = useState(saved); // what we are really looking up
-  const [units, setUnits] = useState(() => localStorage.getItem("units") || "C");
+  const [units, setUnits] = useState<Units>(() => (localStorage.getItem("units") === "F" ? "F" : "C"));
 
   // Search as you type, but only after typing pauses for 600 ms
   const pausedCity = useDebounce(city.trim(), 600);
@@ -56,17 +38,17 @@ export default function App() {
     if (data) localStorage.setItem("lastCity", activeCity);
   }, [data, activeCity]);
 
-  function search(e) {
+  function search(e: FormEvent) {
     e.preventDefault();
     setActiveCity(city.trim()); // pressing Search skips the waiting
   }
 
-  function pick(name) {
+  function pick(name: string) {
     setCity(name);
     setActiveCity(name);
   }
 
-  function changeUnits(u) {
+  function changeUnits(u: Units) {
     setUnits(u);
     localStorage.setItem("units", u);
   }
@@ -74,7 +56,7 @@ export default function App() {
   const sky = weather ? skyOf(weather) : "idle";
   const night = weather ? weather.weather[0].icon.endsWith("n") : false;
   // The server sends Celsius. Convert only when showing Fahrenheit.
-  const t = (c) => Math.round(units === "C" ? c : (c * 9) / 5 + 32);
+  const t = (c: number) => toDisplayTemp(c, units);
 
   return (
     <div className="app" data-sky={sky} data-night={night}>
@@ -121,7 +103,7 @@ export default function App() {
           {!isLoading && isError && (
             <div className="card error" role="alert">
               <h2>Something went wrong</h2>
-              <p>{error.message}</p>
+              <p>{error?.message}</p>
               <button type="button" className="retry" onClick={() => refetch()}>Try again</button>
             </div>
           )}
@@ -158,10 +140,7 @@ export default function App() {
               <dl className="stats">
                 <Stat label="Feels like" value={`${t(weather.main.feels_like)}°`} />
                 <Stat label="Humidity" value={`${weather.main.humidity}%`} />
-                <Stat
-                  label="Wind"
-                  value={units === "C" ? `${weather.wind.speed} m/s` : `${Math.round(weather.wind.speed * 2.237)} mph`}
-                />
+                <Stat label="Wind" value={windText(weather.wind.speed, units)} />
                 <Stat label="Pressure" value={`${weather.main.pressure} hPa`} />
                 <Stat label="Sunrise" value={localTime(weather.sys.sunrise, weather.timezone)} />
                 <Stat label="Sunset" value={localTime(weather.sys.sunset, weather.timezone)} />

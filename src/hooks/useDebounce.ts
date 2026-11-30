@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 
 // Returns the value only after it has stopped changing for "delay" milliseconds.
-export function useDebounce(value, delay = 600) {
-  const [debounced, setDebounced] = useState(value);
+// <T> means it works for any kind of value: text, numbers ...
+export function useDebounce<T>(value: T, delay = 600): T {
+  const [debounced, setDebounced] = useState<T>(value);
 
   useEffect(() => {
     const id = setTimeout(() => setDebounced(value), delay);
